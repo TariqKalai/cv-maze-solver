@@ -4,16 +4,19 @@ import vision
 
 frame = cv2.imread("output.png", 1)
 
+W, H = 210*3, 297*3
 
+
+points =  np.float32([[0, 0], [W - 1, 0], [W - 1, H - 1], [0, H - 1]])
 
 corners = vision.find_corners(frame)
-
-for i in corners:
-
-    center = tuple(map(int, i[0])) 
-    frame = cv2.circle(frame, center, radius=2, color=(0, 0, 255), thickness=-1)
-
-cv2.imshow("frame", frame)
+display = frame.copy()
+print( corners)
+if corners is not None:
+    cv2.polylines(display, [corners.astype(np.int32)], True, (0, 255, 0), 2)
+    P = cv2.getPerspectiveTransform(corners, points)
+    page = cv2.warpPerspective(frame, P, (W, H))
+    cv2.imshow("warp", page)
 
 cv2.waitKey(0)
-cv2.destroyWindow('frame')
+cv2.destroyWindow("warp")

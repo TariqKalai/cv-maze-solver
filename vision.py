@@ -31,5 +31,24 @@ def find_corners(frame) :
             approx = cv2.approxPolyDP(hull, 0.02 * cv2.arcLength(hull, True), True)
             if len(approx) == 4:
                 best, best_area = approx, area
+    if best is None:
+        return None
 
-    return best
+    return order_points(best)
+
+
+def order_points(pts):
+
+    pts = pts.reshape(4, 2)
+
+    rect = np.zeros((4, 2), dtype="float32")
+
+    s = pts.sum(axis=1)
+    rect[0] = pts[np.argmin(s)]
+    rect[2] = pts[np.argmax(s)]
+    
+    diff = np.diff(pts, axis=1)
+    rect[1] = pts[np.argmin(diff)]
+    rect[3] = pts[np.argmax(diff)]
+    
+    return rect
