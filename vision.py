@@ -13,7 +13,7 @@ def find_corners(frame) :
     thres_value , frame_binary = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
 
     frame_binary = cv2.morphologyEx(frame_binary, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
-
+    
 
     canny = cv2.dilate(cv2.Canny(gray, 50, 150), np.ones((5, 5), np.uint8), iterations=2)
 
@@ -51,3 +51,34 @@ def order_points(pts):
     rect[3] = pts[np.argmax(diff)]
     
     return rect
+
+
+def find_maze(page):
+    hsv = cv2.cvtColor(page, cv2.COLOR_BGR2HSV)
+    KERNEL_OPEN = np.ones((7, 7), np.uint8)
+
+    mask_green = cv2.inRange(hsv, np.array([35, 70, 50]), np.array([85, 255, 255]))
+    mask_green = cv2.morphologyEx(mask_green, cv2.MORPH_OPEN, KERNEL_OPEN)
+
+    mask_red = cv2.bitwise_or(
+        cv2.inRange(hsv, np.array([0, 70, 50]), np.array([10, 255, 255])),
+        cv2.inRange(hsv, np.array([170, 70, 50]), np.array([179, 255, 255]))
+    )
+    mask_red = cv2.morphologyEx(mask_red, cv2.MORPH_OPEN, KERNEL_OPEN)
+
+    gray = cv2.cvtColor(page, cv2.COLOR_BGR2GRAY)
+    _, walkable = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+
+    walkable = cv2.bitwise_or(walkable, mask_green)
+    walkable = cv2.bitwise_or(walkable, mask_red)
+
+    yg, xg = np.where(mask_green > 0)
+    if len(xg) == 0 or np.count_nonzero(mask_red) == 0:
+        return None, None, None
+
+    start = (int(xg[0]), int(yg[0]))
+
+    cv2.imshow("walk", walkable)
+    cv2.imshow("green", mask_green)
+    cv2.imshow("red", mask_red)
+    return walkable, start, mask_red

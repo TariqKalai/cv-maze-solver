@@ -13,7 +13,7 @@ cam = cv2.VideoCapture(1)
 
 while True :
 
-    ret, frame = cam.read()
+    # ret, frame = cam.read()
     corners = vision.find_corners(frame)
     display = frame.copy()
 
@@ -22,7 +22,8 @@ while True :
         P = cv2.getPerspectiveTransform(corners, points)
         page = cv2.warpPerspective(frame, P, (W, H))
         cv2.imshow("warp", page)
-    
+        vision.find_maze(page)
+
     cv2.imshow("display", display)
     
     if cv2.waitKey(1) == 27: 
