@@ -12,6 +12,8 @@ last_path = None
 
 #Camera index : change according to your peripheral.
 cam = cv2.VideoCapture(2)
+prev_time = cv2.getTickCount()
+fps = 0
 
 while True:
 
@@ -19,7 +21,11 @@ while True:
     if not ret:
         break
 
-    # frame = cv2.imread("maze_hard-1.png")
+    
+
+    frame = cv2.rotate(frame, cv2.ROTATE_90_CLOCKWISE)
+
+    # frame = cv2.imread("impossible-maze.png")
 
     corners = vision.find_corners(frame)
 
@@ -64,6 +70,13 @@ while True:
             
 
         cv2.imshow("warp", page)
+
+    now = cv2.getTickCount()
+    current = cv2.getTickFrequency() / (now - prev_time)
+    prev_time = now
+    fps = 0.9 * fps + 0.1 * current   # lissage pour une valeur lisible
+    cv2.putText(frame, f"FPS: {fps:.1f}", (10, 30),
+                cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
 
     cv2.imshow("frame", frame)
 

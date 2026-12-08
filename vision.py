@@ -130,10 +130,10 @@ def find_maze(page):
     blockSize=31,  
     C=10         
 )
-    walls[(green > 0) | (red > 0)] = 0   # un marqueur n'est pas un mur
+    walls[((green > 0) | (red > 0)) & (gray > 80)] = 0
 
     H, W = walls.shape
-    m = int(0.05 * min(H, W))                       # bonne marge : 5 %
+    m = int(0.03 * min(H, W))                       # bonne marge : 5 %
     walls[:m, :] = 0; walls[-m:, :] = 0; walls[:, :m] = 0; walls[:, -m:] = 0
     walls = cv2.morphologyEx(walls, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
 
@@ -159,7 +159,7 @@ def find_maze(page):
 
     return walkable, mask_green, mask_red, (x, y)
 
-def solve_maze(walkable, mask_green, mask_red, step=4):
+def solve_maze(walkable, mask_green, mask_red, step=2):
     """
     Finds the shortest path through the maze from the green marker to the red marker using BFS.
 
@@ -177,14 +177,12 @@ def solve_maze(walkable, mask_green, mask_red, step=4):
         list[tuple[int, int]] | None: Ordered list of (x, y) coordinates from start to goal
         in the cropped maze coordinate space, or None if no valid path exists.
     """
-    
 
-    #dilate the walls by eroding the walkable area so the path follows 
-    # the center of the corridor + to hinder jumping above walls after we setup a grid 
-    walls_thick = cv2.erode(walkable, np.ones((9, 9), np.uint8))
+
+
 
     #simplifies the grid to ensure faster resolution of algorithme
-    grid = walls_thick[::step, ::step].copy()
+    grid = walkable[::step, ::step].copy()
     green_small = mask_green[::step, ::step]
     red_small = mask_red[::step, ::step]
 
