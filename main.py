@@ -51,11 +51,17 @@ while True:
             cv2.rectangle(page, (ox, oy), (ox + w, oy + h), (255, 0, 0), 2)
 
             path = vision.solve_maze(walkable, mask_green, mask_red)
+            path = vision.solve_maze(walkable, mask_green, mask_red)
 
             if path:
-
                 last_path = path
                 missed = 0
+            else:
+                missed += 1
+                if missed <= 10:          # tolère jusqu'à 10 frames ratées d'affilée
+                    path = last_path
+
+            if path:
 
                 #Affichage de la solution sur la feuille en perspective
                 pts_page = np.array(path, dtype=np.float32) + np.array([ox, oy], dtype=np.float32)
@@ -67,11 +73,6 @@ while True:
                 pts_frame = cv2.perspectiveTransform(pts_page.reshape(-1, 1, 2), P_inv)
                 cv2.polylines(frame, [pts_frame.astype(np.int32)], False, (0, 255, 0), 4)
 
-            else:
-                missed += 1
-                if missed <= 10:          # tolère jusqu'à 10 frames ratées d'affilée (~0.3s)
-                    path = last_path
-            
             
 
         cv2.imshow("warp", page)
