@@ -159,7 +159,7 @@ def find_maze(page):
 
     return walkable, mask_green, mask_red, (x, y)
 
-def solve_maze(walkable, mask_green, mask_red, step=2):
+def solve_maze(walkable, mask_green, mask_red, step=4):
     """
     Finds the shortest path through the maze from the green marker to the red marker using BFS.
 
