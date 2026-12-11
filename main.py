@@ -2,6 +2,12 @@ import cv2
 import numpy as np
 import vision
 
+
+
+#Camera index : change according to your peripheral.
+CAMERA_INDEX = 2
+
+
 # Defines the points that will serve to project the A4 sheet on the screen
 SCALE = 3
 W, H = 210 * SCALE, 297 * SCALE
@@ -10,8 +16,7 @@ points = np.float32([[0, 0], [W - 1, 0], [W - 1, H - 1], [0, H - 1]])
 missed = 0
 last_path = None
 
-#Camera index : change according to your peripheral.
-cam = cv2.VideoCapture(2)
+cam = cv2.VideoCapture(CAMERA_INDEX)
 prev_time = cv2.getTickCount()
 fps = 0
 
@@ -22,7 +27,7 @@ while True:
         break
 
     
-
+    # Rotation since a phone's camera was
     frame = cv2.rotate(frame, cv2.ROTATE_90_CLOCKWISE)
 
     # frame = cv2.imread("impossible-maze.png")
@@ -48,14 +53,9 @@ while True:
             path = vision.solve_maze(walkable, mask_green, mask_red)
 
             if path:
+
                 last_path = path
                 missed = 0
-            else:
-                missed += 1
-                if missed <= 10:          # tolère jusqu'à 10 frames ratées d'affilée (~0.3s)
-                    path = last_path
-
-            if path:
 
                 #Affichage de la solution sur la feuille en perspective
                 pts_page = np.array(path, dtype=np.float32) + np.array([ox, oy], dtype=np.float32)
@@ -67,6 +67,11 @@ while True:
                 pts_frame = cv2.perspectiveTransform(pts_page.reshape(-1, 1, 2), P_inv)
                 cv2.polylines(frame, [pts_frame.astype(np.int32)], False, (0, 255, 0), 4)
 
+            else:
+                missed += 1
+                if missed <= 10:          # tolère jusqu'à 10 frames ratées d'affilée (~0.3s)
+                    path = last_path
+            
             
 
         cv2.imshow("warp", page)
